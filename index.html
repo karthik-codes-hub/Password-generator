@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px 0;
+            min-width: 200px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .password-display {
+            background: #f8f9fa;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            color: #333;
+        }
+
+        .password-display.has-password {
+            background: #e8f5e8;
+            border-color: #28a745;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+        }
+
+        .strength-meter {
+            margin: 15px 0;
+            text-align: left;
+        }
+
+        .strength-bar {
+            height: 6px;
+            border-radius: 3px;
+            background: #e1e8ed;
+            margin: 5px 0;
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            height: 100%;
+            transition: all 0.3s ease;
+            border-radius: 3px;
+        }
+
+        .weak { background: #dc3545; width: 25%; }
+        .fair { background: #ffc107; width: 50%; }
+        .good { background: #28a745; width: 75%; }
+        .strong { background: #007bff; width: 100%; }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .option-card {
+            background: #f8f9fa;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            padding: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .option-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Password Generator</h1>
+        <p class="subtitle">Create strong, secure passwords instantly</p>
+        
+        <form id="passwordForm">
+            <div class="options">
+                <div class="option-card">
+                    <div class="form-group">
+                        <label for="letters">Letters</label>
+                        <input type="number" id="letters" min="0" max="50" value="8">
+                    </div>
+                </div>
+                
+                <div class="option-card">
+                    <div class="form-group">
+                        <label for="symbols">Symbols</label>
+                        <input type="number" id="symbols" min="0" max="20" value="2">
+                    </div>
+                </div>
+                
+                <div class="option-card">
+                    <div class="form-group">
+                        <label for="numbers">Numbers</label>
+                        <input type="number" id="numbers" min="0" max="20" value="2">
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" class="generate-btn">Generate Password</button>
+        </form>
+        
+        <div class="password-display" id="passwordDisplay">
+            <span id="passwordText">Your generated password will appear here</span>
+            <button class="copy-btn" id="copyBtn" style="display: none;">Copy</button>
+        </div>
+        
+        <div class="strength-meter" id="strengthMeter" style="display: none;">
+            <label>Password Strength:</label>
+            <div class="strength-bar">
+                <div class="strength-fill" id="strengthFill"></div>
+            </div>
+            <span id="strengthText"></span>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        Password copied to clipboard!
+    </div>
+
+    <script>
+        // Character sets (same as your Python code)
+        const letters = [
+            'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm',
+            'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
+            'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M',
+            'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'
+        ];
+        
+        const numbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+        const symbols = ['!', '#', '$', '%', '&', '(', ')', '*', '+'];
+
+        let currentPassword = '';
+
+        // Generate random choice from array
+        function randomChoice(array) {
+            return array[Math.floor(Math.random() * array.length)];
+        }
+
+        // Shuffle array (Fisher-Yates shuffle)
+        function shuffle(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // Calculate password strength
+        function calculateStrength(password, letterCount, symbolCount, numberCount) {
+            const length = password.length;
+            const hasVariety = (letterCount > 0) + (symbolCount > 0) + (numberCount > 0);
+            
+            if (length < 6 || hasVariety < 2) return 'weak';
+            if (length < 10 || hasVariety < 3) return 'fair';
+            if (length < 14) return 'good';
+            return 'strong';
+        }
+
+        // Update strength meter
+        function updateStrengthMeter(strength) {
+            const strengthMeter = document.getElementById('strengthMeter');
+            const strengthFill = document.getElementById('strengthFill');
+            const strengthText = document.getElementById('strengthText');
+            
+            strengthMeter.style.display = 'block';
+            strengthFill.className = `strength-fill ${strength}`;
+            strengthText.textContent = strength.charAt(0).toUpperCase() + strength.slice(1);
+        }
+
+        // Generate password function (same logic as your Python code)
+        function generatePassword() {
+            const letterCount = parseInt(document.getElementById('letters').value) || 0;
+            const symbolCount = parseInt(document.getElementById('symbols').value) || 0;
+            const numberCount = parseInt(document.getElementById('numbers').value) || 0;
+            
+            if (letterCount + symbolCount + numberCount === 0) {
+                alert('Please specify at least one character type!');
+                return;
+            }
+            
+            // Build password array (like your Python code)
+            let passwordArray = [];
+            
+            // Add letters
+            for (let i = 0; i < letterCount; i++) {
+                passwordArray.push(randomChoice(letters));
+            }
+            
+            // Add symbols
+            for (let i = 0; i < symbolCount; i++) {
+                passwordArray.push(randomChoice(symbols));
+            }
+            
+            // Add numbers
+            for (let i = 0; i < numberCount; i++) {
+                passwordArray.push(randomChoice(numbers));
+            }
+            
+            // Shuffle the password (like your Python shuffle)
+            passwordArray = shuffle(passwordArray);
+            
+            // Convert to string
+            currentPassword = passwordArray.join('');
+            
+            // Update display
+            const passwordDisplay = document.getElementById('passwordDisplay');
+            const passwordText = document.getElementById('passwordText');
+            const copyBtn = document.getElementById('copyBtn');
+            
+            passwordText.textContent = currentPassword;
+            passwordDisplay.classList.add('has-password');
+            copyBtn.style.display = 'block';
+            
+            // Update strength meter
+            const strength = calculateStrength(currentPassword, letterCount, symbolCount, numberCount);
+            updateStrengthMeter(strength);
+        }
+
+        // Copy to clipboard
+        function copyToClipboard() {
+            if (!currentPassword) return;
+            
+            navigator.clipboard.writeText(currentPassword).then(() => {
+                showNotification();
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = currentPassword;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showNotification();
+            });
+        }
+
+        // Show notification
+        function showNotification() {
+            const notification = document.getElementById('notification');
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Event listeners
+        document.getElementById('passwordForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            generatePassword();
+        });
+
+        document.getElementById('copyBtn').addEventListener('click', copyToClipboard);
+
+        // Generate initial password on page load
+        window.addEventListener('load', generatePassword);
+    </script>
+</body>
+</html>
